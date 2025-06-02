@@ -1,7 +1,7 @@
-Cloud 
-Ruby On rails or Wordpress
-Using Docker 
-
+*Cloud 
+*Ruby On rails or Wordpress
+*Using Docker 
+***
 
 “What is the overall architecture of the system we’re working on?”
 Helps you understand how WordPress/Docker fits into the bigger picture.
