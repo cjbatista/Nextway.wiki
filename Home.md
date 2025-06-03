@@ -2,7 +2,7 @@
 
 ## 🚀 Software Development Intern @ Nextway Technologies Vietnam
 
-Welcome to my GitHub! I'm passionate about creating innovative software solutions that make a real difference. Currently diving deep into the world of software development while building practical applications for healthcare and business automation.
+Welcome to my GitHub! 
 
 ### 🎯 What I'm Working On
 - **Healthcare CRM Systems** - Building efficient clinic management solutions
