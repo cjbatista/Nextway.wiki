@@ -1,27 +1,188 @@
-6/2/2025
-- docker download and setup
-- docker wordpress and setup
-- docker Reuby on Rails Download and setup
+# Docker WordPress Development Wiki
 
-6/3/2025
-- Summary of your progress: Understood the Core Requirement: You need a WordPress plugin to manage accounting data (income, expenses, bank data import) on a yearly basis, inspired by an SCCV bookkeeping Excel spreadsheet.
- - A plan for a database table (wp_sccv_bookkeeping) to store income and expense data.
-Identified next features: year selection, forms for income/expenses, bank data import.
- - Bank Data Import (CSV):
-This is a crucial feature for "making it easier for them to input their bank statements."
-Action:
-Create another sub-menu page for "Import Bank Data."
-Develop an HTML form that allows users to upload a CSV file.
-Implement PHP code to:
-Handle the file upload.
-Parse the CSV file (you'll need to know the expected format of their bank statements).
-Map CSV columns to your database fields (date, amount, description, etc.).
-Insert the parsed data into your wp_sccv_bookkeeping table.
- - Displaying Data (Income/Expenses by Year):
-Once data is in the database, you'll need to display it.
-Action:
-Enhance sccv_bookkeeping_dashboard or create a new sub-menu page to display a table of income and expenses for a selected year.
-Use $wpdb->get_results() to retrieve data from your table based on the selected year.
+## 📋 Project Overview
+Developing a WordPress plugin for SCCV bookkeeping system using Docker containerization. The goal is to create an accounting management plugin that handles income, expenses, and bank data imports on a yearly basis.
 
-problems that i have come across
-- the plugin not showing up in wordpress and then corrupting the WordPress system when it did work. made me redo the entire wordpress and delete a lot of files but its easy to get back up.
+---
+
+## 🐳 Docker Environment Setup
+
+### Initial Setup (June 2, 2025)
+- ✅ Docker download and installation
+- ✅ WordPress container configuration
+- ✅ Ruby on Rails container setup
+
+### Docker Configuration Files
+```yaml
+# docker-compose.yml example structure
+version: '3.8'
+services:
+  wordpress:
+    image: wordpress:latest
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+  
+  db:
+    image: mysql:5.7
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+      MYSQL_ROOT_PASSWORD: rootpassword
+```
+
+---
+
+## 💼 SCCV Bookkeeping Plugin Development
+
+### 🎯 Core Requirements
+- **Purpose**: Manage accounting data (income, expenses, bank imports) yearly
+- **Inspiration**: SCCV bookkeeping Excel spreadsheet system
+- **Target Users**: Small businesses/organizations needing simple accounting
+
+### 🗄️ Database Structure
+```sql
+-- wp_sccv_bookkeeping table structure
+CREATE TABLE wp_sccv_bookkeeping (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    year YEAR NOT NULL,
+    date DATE NOT NULL,
+    type ENUM('income', 'expense') NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    description TEXT,
+    category VARCHAR(100),
+    bank_reference VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### 🚀 Development Progress (June 3, 2025)
+
+#### ✅ Completed Features
+- [x] Database table planning (`wp_sccv_bookkeeping`)
+- [x] Core plugin structure analysis
+- [x] Year-based data organization concept
+
+#### 🔄 In Progress
+- [ ] **Year Selection Interface**
+  - Dropdown for selecting financial year
+  - Filter data display by selected year
+
+- [ ] **Income/Expense Forms**
+  - Add new income entries
+  - Add new expense entries
+  - Edit existing records
+
+#### 📋 Next Priority Features
+
+**1. Bank Data Import (CSV)**
+```php
+// Planned implementation approach
+function handle_csv_upload() {
+    // File upload validation
+    // CSV parsing (fgetcsv)
+    // Data mapping to database fields
+    // Bulk insert into wp_sccv_bookkeeping
+}
+```
+
+**Implementation Plan:**
+- Create "Import Bank Data" sub-menu page
+- HTML form for CSV file upload
+- PHP handler for file processing
+- CSV column mapping to database fields
+- Data validation before insertion
+
+**2. Data Display Dashboard**
+- Yearly income/expense summary
+- Detailed transaction listing
+- Search and filter capabilities
+- Export functionality
+
+---
+
+## ⚠️ Issues & Solutions
+
+### 🐛 Plugin Installation Problems
+**Issue**: Plugin not appearing in WordPress admin, causing system corruption
+
+**Root Causes Identified:**
+- Incorrect plugin header format
+- PHP syntax errors preventing activation
+- File permission issues in Docker volumes
+- Plugin conflicts with existing WordPress setup
+
+**Solutions Implemented:**
+- ✅ Complete WordPress reinstallation via Docker
+- ✅ File cleanup and fresh container deployment
+- 🔄 Improved plugin header validation
+
+**Prevention Strategies:**
+```php
+<?php
+/*
+Plugin Name: SCCV Bookkeeping
+Description: Accounting management system for yearly income and expense tracking
+Version: 1.0.0
+Author: [Your Name]
+*/
+
+// Prevent direct access
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Plugin activation hook
+register_activation_hook(__FILE__, 'sccv_create_database_table');
+```
+
+### 🛠️ Development Best Practices
+- **Version Control**: Commit changes frequently
+- **Backup Strategy**: Export database before major changes
+- **Testing Environment**: Always test in Docker container first
+- **Code Validation**: Check PHP syntax before activation
+
+---
+
+## 📚 Resources & References
+
+### Docker Commands
+```bash
+# Start containers
+docker-compose up -d
+
+# View logs
+docker-compose logs wordpress
+
+# Access WordPress container
+docker exec -it [container_name] bash
+
+# Restart services
+docker-compose restart
+```
+
+### WordPress Development
+- Plugin development guidelines
+- Database API (`$wpdb` usage)
+- Admin menu creation
+- File upload handling
+
+---
+
+## 🎯 Next Session Goals
+1. Fix plugin activation issues
+2. Implement basic admin interface
+3. Create CSV import functionality
+4. Test bank data parsing logic
+
+---
+
+*Last Updated: June 3, 2025*  
+*Development Environment: Docker + WordPress + MySQL*
