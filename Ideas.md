@@ -109,7 +109,7 @@ sccv-bookkeeping-project/
 
 ### Phase 1: Foundation (Weeks 1-2)
 - [👍] Set up Docker environment
-- [👍 ] Create basic plugin structure
+- [👍] Create basic plugin structure
 - [ ] Implement database schema
 - [ ] Basic admin interface
 
