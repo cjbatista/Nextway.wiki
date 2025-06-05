@@ -39,70 +39,14 @@ sccv-bookkeeping-project/
 
 ```
 🏠 SCCV Accounting Dashboard
-├── 📋 Overview
-│   ├── Current Year Summary
-│   ├── Quick Stats
-│   └── Recent Transactions
-│
-├── 📅 YEAR MANAGEMENT
-│   ├── 📊 Dashboard
-│   │   ├── Year Selection Dropdown
-│   │   ├── Financial Summary
-│   │   ├── Charts & Graphs
-│   │   └── 📤 Export Options
-│   │       ├── Export to Excel
-│   │       ├── Export to PDF
-│   │       └── Export to CSV
-│   └── Archive Previous Years
-│
-├── 💰 INCOME MANAGEMENT
-│   ├── ➕ Add New Income
-│   ├── 📝 Edit Income Records
-│   ├── 🏷️ Income Categories
-│   └── 📊 Income Reports
-│
-├── 💸 EXPENSES MANAGEMENT
-│   ├── ➕ Add New Expense
-│   ├── 📝 Edit Expense Records
-│   ├── 🏷️ Expense Categories
-│   └── 📊 Expense Reports
-│
-├── ⚠️ OVERDUE TRACKING
-│   ├── Outstanding Invoices
-│   ├── Pending Payments
-│   ├── Follow-up Reminders
-│   └── Aging Reports
-│
-├── 🔄 CARRYOVER MANAGEMENT
-│   ├── Year-end Balances
-│   ├── Opening Balances
-│   ├── Adjustment Entries
-│   └── Audit Trail
-│
-├── 🏦 BANK STATEMENT INTEGRATION
-│   ├── 📤 CSV Upload
-│   ├── 🔄 Auto-matching
-│   ├── 📋 Transaction Review
-│   ├── 🏷️ Category Assignment
-│   └── 🔍 Reconciliation Tools
-│
-├── 💡 BUDGET PLANNING
-│   ├── 📊 Budget Creation
-│   ├── 📈 Budget vs Actual
-│   ├── 🎯 Variance Analysis
-│   └── 📅 Monthly/Quarterly Reviews
-│
-└── 🔍 LOOKUP & SEARCH
-    ├── 🏷️ Category Management
-    │   ├── Income Categories
-    │   ├── Expense Categories  
-    │   ├── Vendor Management
-    │   └── Client Management
-    ├── 🔍 Advanced Search
-    ├── 📊 Custom Reports
-    └── ⚙️ System Settings
-```
-
+├── 📅 YEAR  <---- need to click to view the following
+│        ├── 📊 Dashboard
+|          |── 💰 INCOME MANAGEMENT
+|          |── 💸 EXPENSES
+|          |── ⚠️ OVERDUE
+|          |── 🔄 CARRYOVER MANAGEMENT
+|          |── 🏦 BANK STATEMENT
+|          |── BUDGET
 ---
 
 ## 🚀 Implementation Roadmap
