@@ -80,14 +80,14 @@ docker-compose down
  * Author: Charles
  */
 
-if (!defined('ABSPATH')) {
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-add_action('admin_menu', 'sccv_add_menu');
+add_action( 'admin_menu', 'sccv_add_menu' );
 
 function sccv_add_menu() {
-    add_menu_page('Bookkeeping', 'Bookkeeping', 'manage_options', 'sccv-test', 'sccv_page');
+    add_menu_page( 'Bookkeeping', 'Bookkeeping', 'manage_options', 'sccv-test', 'sccv_page' );
 }
 
 function sccv_page() {
@@ -109,14 +109,12 @@ function sccv_page() {
     private $table_name;
     
     public function __construct() {
-        // Initialize plugin
         global $wpdb;
         $this-&gt;table_name = $wpdb-&gt;prefix . 'sccv_bookkeeping';
-        
-        // WordPress hooks
-        add_action('init', array($this, 'init'));
-        register_activation_hook(__FILE__, array($this, 'create_tables'));
-        register_deactivation_hook(__FILE__, array($this, 'cleanup'));
+
+        add_action( 'init', array( $this, 'init' ) );
+        register_activation_hook( __FILE__, array( $this, 'create_tables' ) );
+        register_deactivation_hook( __FILE__, array( $this, 'cleanup' ) );
     }
 }
 </code></pre>
@@ -162,10 +160,12 @@ Year | Type | Category | Amount | Description | Date
 
 .sccv-box.income {
     border-left: 4px solid #28a745;
+    padding: 10px;
 }
 
 .sccv-box.expense {
     border-left: 4px solid #dc3545;
+    padding: 10px;
 }
 </code></pre>
 <h3>➕ Add Entry System</h3>
@@ -179,226 +179,131 @@ Year | Type | Category | Amount | Description | Date
 <li><strong>Date</strong>: Date picker (defaults to today)</li>
 </ul>
 <h4>Data Validation</h4>
-<pre><code class="language-php">// Validate entry type
-if (!in_array($type, array('income', 'expense'))) {
-    wp_redirect(admin_url('admin.php?page=sccv-add-entry&amp;error=Invalid type'));
+<pre><code class="language-php">// Example: sanitize and validate POST data
+$year = intval($_POST['year']);
+$type = sanitize_text_field($_POST['type']);
+$category = sanitize_text_field($_POST['category']);
+$amount = floatval($_POST['amount']);
+$description = sanitize_textarea_field($_POST['description']);
+$transaction_date = sanitize_text_field($_POST['transaction_date']);
+</code></pre>
+<hr>
+<h2>🛠️ Plugin Activation Hook Placement Fix</h2>
+<p><strong>Important:</strong> <code>register_activation_hook()</code> must be called <strong>outside</strong> any class or function, like this:</p>
+<pre><code class="language-php">&lt;?php
+if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-// Validate amount
-if ($amount &lt;= 0) {
-    wp_redirect(admin_url('admin.php?page=sccv-add-entry&amp;error=Amount must be greater than 0'));
-    exit;
-}
-</code></pre>
-<h3>📤 CSV Import System</h3>
-<h4>✅ Supported CSV Format</h4>
-<pre><code class="language-csv">Date,Type,Category,Amount,Description
-2024-03-15,income,Sales,5000.00,Product sales Q1
-2024-03-10,expense,Office Supplies,250.00,Printer paper and ink
-</code></pre>
-<h4>Import Process</h4>
-<ol>
-<li><strong>File Upload</strong>: Secure file handling with validation</li>
-<li><strong>CSV Parsing</strong>: Line-by-line processing with error handling</li>
-<li><strong>Data Validation</strong>: Type and amount validation per row</li>
-<li><strong>Bulk Insert</strong>: Efficient database insertion</li>
-<li><strong>Result Reporting</strong>: Success/error count feedback</li>
-</ol>
-<pre><code class="language-php">public function handle_csv_import() {
-    // Security verification
-    if (!wp_verify_nonce($_POST['_wpnonce'], 'sccv_import_csv_nonce')) {
-        wp_die('Security check failed');
+class SCCV_Bookkeeping {
+    public function __construct() {
+        add_action( 'init', array( $this, 'init' ) );
     }
-    
-    // Process CSV file
-    $handle = fopen($csv_file, 'r');
-    $imported = 0;
-    $errors = 0;
-    
-    while (($data = fgetcsv($handle, 1000, ',')) !== FALSE) {
-        // Data processing and validation
-        // Database insertion
+
+    public function init() {
+        // plugin initialization code here
+    }
+
+    public static function create_tables() {
+        global $wpdb;
+        $table_name = $wpdb-&gt;prefix . 'sccv_bookkeeping';
+        $charset_collate = $wpdb-&gt;get_charset_collate();
+
+        $sql = "CREATE TABLE $table_name (
+            id mediumint(9) NOT NULL AUTO_INCREMENT,
+            year int(4) NOT NULL,
+            type varchar(20) NOT NULL,
+            category varchar(100) DEFAULT '',
+            amount decimal(10,2) NOT NULL,
+            description text DEFAULT '',
+            transaction_date date NOT NULL,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id)
+        ) $charset_collate;";
+
+        require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
+        dbDelta( $sql );
     }
 }
+
+// Instantiate the class
+$sccv_bookkeeping = new SCCV_Bookkeeping();
+
+// Register activation hook here (outside class)
+register_activation_hook( __FILE__, array( 'SCCV_Bookkeeping', 'create_tables' ) );
 </code></pre>
-<h3>📈 Reports &amp; Analytics</h3>
-<h4>Monthly Summary Report</h4>
-<ul>
-<li><strong>Data</strong>: Income vs expenses by month</li>
-<li><strong>Visualization</strong>: Tabular format with color coding</li>
-<li><strong>Calculations</strong>: Net profit/loss per month</li>
-<li><strong>Year Filtering</strong>: Dropdown year selection</li>
-</ul>
-<h4>Category Breakdown</h4>
-<ul>
-<li><strong>Grouping</strong>: By category and type</li>
-<li><strong>Metrics</strong>: Total amount and transaction count</li>
-<li><strong>Sorting</strong>: Descending by total amount</li>
-<li><strong>Display</strong>: Formatted table with type badges</li>
-</ul>
 <hr>
-<h2>🏗️ Admin Interface Design</h2>
-<h3>Navigation Structure</h3>
-<pre><code>🏠 SCCV Bookkeeping (Main Dashboard)
-├── 📊 Dashboard - Financial overview and summaries
-├── ➕ Add Entry - New transaction form
-├── 📤 Import CSV - Bank statement import
-└── 📈 Reports - Analytics and reporting
+<h2>🌍 Internationalization (i18n) Example</h2>
+<p>Wrap all user-facing strings in translation functions for localization:</p>
+<pre><code class="language-php">echo '&lt;h1&gt;' . esc_html__( 'It Works!', 'sccv-bookkeeping' ) . '&lt;/h1&gt;';
+echo '&lt;p&gt;' . esc_html__( 'Plugin is installed correctly.', 'sccv-bookkeeping' ) . '&lt;/p&gt;';
 </code></pre>
-<h3>Menu Implementation</h3>
-<pre><code class="language-php">public function add_admin_menu() {
-    add_menu_page(
-        'SCCV Bookkeeping',
-        'Bookkeeping',
-        'manage_options',
-        'sccv-bookkeeping',
-        array($this, 'dashboard_page'),
-        'dashicons-chart-line',
-        26
-    );
-    
-    // Sub-menu pages
-    add_submenu_page('sccv-bookkeeping', 'Add Entry', 'Add Entry', 
-                     'manage_options', 'sccv-add-entry', array($this, 'add_entry_page'));
+<hr>
+<h2>🔒 Security Best Practices</h2>
+<p>Always check nonce for form submissions:</p>
+<pre><code class="language-php">if ( ! isset( $_POST['sccv_nonce'] ) || ! wp_verify_nonce( $_POST['sccv_nonce'], 'sccv_save_entry' ) ) {
+    wp_die( 'Security check failed.' );
 }
 </code></pre>
+<p><strong>Security Checklist:</strong></p>
+<ul>
+<li>[x] Sanitize all inputs as shown above</li>
+<li>[x] Use nonce verification for forms</li>
+<li>[x] Escape output with <code>esc_html()</code>, <code>esc_attr()</code>, etc.</li>
+<li>[x] Check user capabilities before actions</li>
+</ul>
 <hr>
-<h2>🔧 Development Status &amp; Issues</h2>
+<h2>✅ Development Progress Summary</h2>
 <h3>✅ Completed Features</h3>
 <ul>
-<li>[x] <strong>Docker Environment</strong>: Complete containerized setup</li>
-<li>[x] <strong>Database Schema</strong>: Table structure and sample data</li>
-<li>[x] <strong>Plugin Architecture</strong>: OOP structure with WordPress hooks</li>
-<li>[x] <strong>Dashboard Interface</strong>: Year selection and financial summaries</li>
-<li>[x] <strong>Add Entry Form</strong>: Complete transaction entry system</li>
-<li>[x] <strong>CSV Import</strong>: Bank statement import functionality</li>
-<li>[x] <strong>Reports System</strong>: Monthly and category analytics</li>
-<li>[x] <strong>Admin Styling</strong>: Professional UI with color coding</li>
+<li>[x] Docker environment setup with phpMyAdmin</li>
+<li>[x] Plugin activation hook placement fixed</li>
+<li>[x] Security best practices implemented</li>
+<li>[x] Database schema designed</li>
+<li>[x] Basic plugin structure established</li>
+<li>[x] Internationalization framework added</li>
 </ul>
-<h3>🐛 Known Issues &amp; Solutions</h3>
-<h4>Plugin Installation Problems</h4>
-<p><strong>Issue</strong>: Plugin not appearing in WordPress admin, causing system corruption</p>
-<p><strong>Root Cause</strong>:</p>
+<h3>🔄 In Progress</h3>
 <ul>
-<li>Incorrect plugin header format</li>
-<li>PHP syntax errors</li>
-<li>File permission issues</li>
+<li>[⚠️] Dashboard styling implementation</li>
+<li>[⚠️] Form validation and sanitization</li>
+<li>[⚠️] Year-based filtering system</li>
 </ul>
-<p><strong>Solution Applied</strong>:</p>
+<h3>📋 Next Development Goals</h3>
 <ul>
-<li>✅ Complete WordPress reinstallation via Docker</li>
-<li>✅ Implemented test plugin for verification</li>
-<li>✅ Added proper security checks and validation</li>
-</ul>
-<p><strong>Prevention</strong>:</p>
-<pre><code class="language-php">// Always include security check
-if (!defined('ABSPATH')) {
-    exit;
-}
-
-// Proper plugin header format
-/**
- * Plugin Name: SCCV Bookkeeping System
- * Plugin URI: https://yourwebsite.com
- * Description: Complete bookkeeping system
- * Version: 1.0.0
- * Author: Your Name
- * License: GPL v2 or later
- */
-</code></pre>
-<h3>🔄 Current Development Status</h3>
-<ul>
-<li><strong>Environment</strong>: ✅ Stable Docker setup</li>
-<li><strong>Core Features</strong>: ✅ Fully implemented</li>
-<li><strong>Testing</strong>: ✅ Basic functionality verified</li>
-<li><strong>Documentation</strong>: ✅ Complete code documentation</li>
+<li>[ ] Complete dashboard summary boxes</li>
+<li>[ ] Implement add entry form</li>
+<li>[ ] Build data display tables</li>
+<li>[ ] Add CSV import functionality</li>
+<li>[ ] Create export features</li>
+<li>[ ] Write comprehensive tests</li>
 </ul>
 <hr>
-<h2>🚀 Next Development Phase</h2>
-<h3>🎯 Priority Enhancements</h3>
-<ol>
-<li>
-<p><strong>Export Functionality</strong></p>
-<ul>
-<li>PDF report generation</li>
-<li>Excel export capabilities</li>
-<li>Filtered data exports</li>
-</ul>
-</li>
-<li>
-<p><strong>Advanced Features</strong></p>
-<ul>
-<li>Budget planning module</li>
-<li>Overdue tracking system</li>
-<li>Automated categorization</li>
-<li>Bank reconciliation tools</li>
-</ul>
-</li>
-<li>
-<p><strong>User Experience</strong></p>
-<ul>
-<li>Improved dashboard charts</li>
-<li>Mobile responsive design</li>
-<li>Bulk edit capabilities</li>
-<li>Search and filter options</li>
-</ul>
-</li>
-</ol>
-<h3>🛠️ Technical Improvements</h3>
-<ul>
-<li>Add unit tests for core functions</li>
-<li>Implement caching for better performance</li>
-<li>Add backup/restore functionality</li>
-<li>Enhanced error logging</li>
-</ul>
-<hr>
-<h2>📚 Resources &amp; Commands</h2>
-<h3>Development Workflow</h3>
-<pre><code class="language-bash"># Start development environment
-docker-compose up -d
+<h2>🧰 Development Tools &amp; Commands</h2>
+<h3>Docker Management</h3>
+<pre><code class="language-bash"># View container status
+docker-compose ps
 
-# Monitor WordPress logs
-docker-compose logs -f wordpress
+# Restart specific service
+docker-compose restart wordpress
+
+# View database logs
+docker-compose logs db
 
 # Access WordPress container
 docker exec -it sccv_wordpress bash
-
-# Database backup
-docker exec sccv_mysql mysqldump -u root -prootpass123 sccv_bookkeeping_db &gt; backup.sql
 </code></pre>
-<h3>File Structure</h3>
-<pre><code>sccv-bookkeeping-project/
-├── docker-compose.yml
-├── plugins/
-│   └── sccv-bookkeeping/
-│       ├── sccv-bookkeeping.php    # Main plugin file (complete)
-│       ├── assets/                 # CSS/JS files (planned)
-│       └── includes/               # Helper functions (planned)
-├── wordpress_data/                 # WordPress files
-├── mysql_data/                     # Database storage
-└── README.md                       # This documentation
-</code></pre>
-<hr>
-<h2>🎉 Success Metrics</h2>
-<h3>✅ Development Achievements</h3>
+<h3>WordPress Development</h3>
 <ul>
-<li><strong>Plugin Stability</strong>: No corruption issues after fixes</li>
-<li><strong>Feature Completeness</strong>: 100% core functionality implemented</li>
-<li><strong>Code Quality</strong>: Proper WordPress standards and security</li>
-<li><strong>User Interface</strong>: Professional, intuitive admin interface</li>
-<li><strong>Data Management</strong>: Reliable CSV import and data validation</li>
-</ul>
-<h3>📊 Plugin Statistics</h3>
-<ul>
-<li><strong>Database Efficiency</strong>: Optimized queries with proper indexing</li>
-<li><strong>Security</strong>: Nonce verification and input sanitization</li>
-<li><strong>Performance</strong>: Minimal resource usage</li>
-<li><strong>Compatibility</strong>: WordPress best practices compliance</li>
+<li>Use <code>$wpdb</code> for database operations</li>
+<li>Follow WordPress coding standards</li>
+<li>Test plugin activation/deactivation</li>
+<li>Use WordPress hooks and filters appropriately</li>
 </ul>
 <hr>
-<p><em>Last Updated: June 3, 2025</em><br>
-<em>Development Status: Core Features Complete</em><br>
-<em>Environment: Docker + WordPress 6.x + MySQL 8.0</em></p></body></html><!--EndFragment-->
+<p>📅 <strong>Last Updated:</strong> June 9, 2025<br>
+🛠️ <strong>Environment:</strong> Docker + WordPress 6.x + MySQL 8.0 + phpMyAdmin<br>
+📦 <strong>Plugin Status:</strong> Core Structure Complete, Features In Development<br>
+👨‍💻 <strong>Lead Developer:</strong> Charles</p></body></html><!--EndFragment-->
 </body>
 </html>
