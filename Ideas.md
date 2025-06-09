@@ -11,28 +11,36 @@
 
 ## 📊 SCCV Bookkeeping System — Project Structure
 
-### 📁 Folder Layout
+### 📁 Folder Layout (Live Project Snapshot)
 ```
-sccv-bookkeeping-project/
-├── docker-compose.yml          # WordPress + MySQL containers
-├── .env                        # Environment config
-├── .gitignore                  # Ignore volumes/backups
-├── README.md                   # Project overview
-├── plugins/                    # Custom plugin directory
-│   └── sccv-bookkeeping/
-│       ├── sccv-bookkeeping.php
-│       ├── includes/
-│       │   ├── admin/
-│       │   ├── database/
-│       │   ├── import/
-│       │   └── export/
-│       ├── assets/
-│       │   ├── css/
-│       │   └── js/
-│       └── templates/
-├── wordpress_data/             # WordPress volume
-├── mysql_data/                 # MySQL volume
-└── backups/                    # Manual backups
+wordpress-docker/
+├── wordpress_data/
+│   ├── wp-content/
+│   │   └── plugins/
+│   │       └── sccv-bookkeeping-1/
+│   │           ├── includes/
+│   │           │   ├── Admin/
+│   │           │   │   ├── CategoriesListTable.php
+│   │           │   │   ├── IncomesListTable.php
+│   │           │   │   └── SubCategoriesListTable.php
+│   │           │   ├── Controllers/
+│   │           │   │   ├── CategoryController.php
+│   │           │   │   ├── IncomeController.php
+│   │           │   │   └── SubCategoryController.php
+│   │           │   ├── Core/
+│   │           │   │   ├── BaseController.php
+│   │           │   │   ├── BaseModel.php
+│   │           │   │   └── View.php
+│   │           │   ├── Models/
+│   │           │   └── Views/
+│   │           ├── routes/
+│   │           │   └── web.php
+│   │           ├── sccv_bookkeeping.php
+│   │           ├── hello.php
+│   │           └── README.md
+├── docker-compose.yml
+├── .env
+└── .gitignore
 ```
 
 ---
@@ -55,60 +63,58 @@ sccv-bookkeeping-project/
 ## 🚀 Development Roadmap
 
 ### ✅ Phase 1: Base Setup
-- [x] Docker up (MySQL + WP)
-- [x] Plugin structure scaffolded
-- [x] Database schema built
-- [x] Admin dashboard initialized
+- [x] Docker environment setup (WordPress + MySQL)
+- [x] Plugin folder created: `sccv-bookkeeping-1`
+- [x] Admin List Tables: Categories, Incomes, SubCategories
+- [x] Controllers and BaseModel implemented
+- [x] Routing structure added (`routes/web.php`)
+- [x] Plugin bootstrap file: `sccv_bookkeeping.php`
 
 ### 🛠️ Phase 2: Core Features
-- [x] Income / Expense form input
-- [x] Year selector dropdown
-- [⚠️] Category/tag system
+- [x] Income entry functionality
+- [x] Category & subcategory CRUD
+- [x] WP_List_Table integration
+- [⚠️] Year-based filtering
+- [⚠️] Validation & sanitization
 
 ### 🔄 Phase 3: Import/Export Tools
-- [⚠️] CSV Import functionality
-- [ ] Bank statement upload
-- [ ] Export-to-CSV (per year)
+- [ ] CSV Import logic
+- [ ] Export functionality
+- [ ] Bank statement upload & reconciliation
 
 ### 📈 Phase 4: Enhancements
-- [ ] Overdue logic
-- [ ] Carryover logic
-- [ ] Budget goal tracker
-- [ ] UI polish & JS refinements
+- [ ] Overdue logic engine
+- [ ] Budget planning views
+- [ ] Carryover calculations
+- [ ] Data visualization (charts)
 
 ---
 
 ## 🧱 Database Schema Overview
 
 ```sql
--- Transactions Table
 wp_sccv_transactions (
-    id INT AUTO_INCREMENT,
+    id INT AUTO_INCREMENT PRIMARY KEY,
     type ENUM('income','expense'),
     amount DECIMAL(10,2),
     category_id INT,
-    date DATE,
+    subcategory_id INT,
     notes TEXT,
+    date DATE,
     year INT
 );
 
--- Categories
 wp_sccv_categories (
-    id INT AUTO_INCREMENT,
+    id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255),
-    type ENUM('income','expense')
+    description TEXT
 );
 
--- Year Table
-wp_sccv_years (
-    id INT AUTO_INCREMENT,
-    label VARCHAR(10)
+wp_sccv_subcategories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255),
+    category_id INT
 );
-
--- Optional:
-wp_sccv_budgets
-wp_sccv_carryovers
-wp_sccv_settings
 ```
 
 ---
@@ -116,32 +122,32 @@ wp_sccv_settings
 ## 💼 Why This Project Matters
 
 ### ✅ For SCCV
-- Replace Excel sheets with an integrated plugin
-- Reduce manual entry
-- Improve reporting for year-over-year tracking
-- Maintain clear financial history
+- Custom-fit financial tracking plugin
+- Easier year-end reports
+- Removes spreadsheet dependency
+- Secure and self-contained
 
 ### 🧠 For Developer (You)
-- Experience with Docker + WordPress plugin development
-- Advanced PHP and SQL skills
-- Full-stack plugin planning & execution
-- Real-world project for resume or GitHub portfolio
+- Full-stack PHP + WordPress plugin architecture
+- Hands-on with Docker in real-world context
+- Deep understanding of WP_List_Table & custom MVC structure
+- Portfolio-ready project to showcase plugin development skills
 
 ---
 
 ## 📋 Action Items
 
 ### 🔹 This Week
-- [ ] Add form validation to income/expense inputs
-- [ ] Refactor CSV import logic
-- [ ] Add backup steps to backups/README.md
+- [ ] Add subcategory select logic in forms
+- [ ] Hook up controller routing to admin views
+- [ ] Write helper functions for input sanitization
 
 ### 🔹 Next Week
-- [ ] Start CSV export system
-- [ ] Draft overdue transaction logic
-- [ ] Build carryover transfer logic
+- [ ] Integrate CSV import
+- [ ] Implement export-by-year filter
+- [ ] Write simple test cases for DB operations
 
 ---
 
 📅 **Last Updated:** June 9, 2025  
-🧭 **Status:** Core Plugin Features In Progress
+🧭 **Status:** Plugin Core Functionality In Progress
