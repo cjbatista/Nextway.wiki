@@ -34,10 +34,6 @@ sccv-bookkeeping-project/
 ├── mysql_data/ # Docker volume (persistent DB)
 └── backups/ # Manual backup directory
 
-yaml
-Copy
-Edit
-
 ---
 
 ## 🧑‍💻 Admin UI Design
@@ -52,9 +48,6 @@ Edit
 │ ├── 🏦 Bank Statement Upload
 │ └── 📉 Budget Planning
 
-pgsql
-Copy
-Edit
 
 ---
 
