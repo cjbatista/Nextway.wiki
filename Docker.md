@@ -1,21 +1,19 @@
-# Docker WordPress Development Wiki
-
-## 📋 Project Overview
-Developing a WordPress plugin for SCCV bookkeeping system using Docker containerization. The goal is to create an accounting management plugin that handles income, expenses, and bank data imports on a yearly basis.
-
----
-
-## 🐳 Docker Environment Setup
-
-### Initial Setup (June 2, 2025)
-- ✅ Docker download and installation
-- ✅ WordPress container configuration
-- ✅ Ruby on Rails container setup
-
-### Docker Configuration Files
-```yaml
-# docker-compose.yml example structure
-version: '3.8'
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h1>Docker WordPress Development Wiki</h1>
+<h2>📋 Project Overview</h2>
+<p>Developing a WordPress plugin for SCCV bookkeeping system using Docker containerization. The goal is to create a modular accounting plugin that manages incomes, expenses, and bank data imports, organized by financial year.</p>
+<hr>
+<h2>🐳 Docker Environment Setup</h2>
+<h3>Initial Setup (June 2, 2025)</h3>
+<ul>
+<li>[x] Docker installed</li>
+<li>[x] WordPress container deployed and running</li>
+<li>[x] MySQL container connected with WordPress</li>
+<li>[x] Docker volumes mapped for persistent development</li>
+</ul>
+<h3>Docker Configuration Files</h3>
+<pre><code class="language-yaml">version: '3.8'
 services:
   wordpress:
     image: wordpress:latest
@@ -28,7 +26,7 @@ services:
       WORDPRESS_DB_NAME: wordpress
     volumes:
       - ./wp-content:/var/www/html/wp-content
-  
+
   db:
     image: mysql:5.7
     environment:
@@ -36,153 +34,167 @@ services:
       MYSQL_USER: wordpress
       MYSQL_PASSWORD: wordpress
       MYSQL_ROOT_PASSWORD: rootpassword
-```
-
----
-
-## 💼 SCCV Bookkeeping Plugin Development
-
-### 🎯 Core Requirements
-- **Purpose**: Manage accounting data (income, expenses, bank imports) yearly
-- **Inspiration**: SCCV bookkeeping Excel spreadsheet system
-- **Target Users**: Small businesses/organizations needing simple accounting
-
-### 🗄️ Database Structure
-```sql
--- wp_sccv_bookkeeping table structure
-CREATE TABLE wp_sccv_bookkeeping (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    year YEAR NOT NULL,
-    date DATE NOT NULL,
-    type ENUM('income', 'expense') NOT NULL,
-    amount DECIMAL(10,2) NOT NULL,
-    description TEXT,
-    category VARCHAR(100),
-    bank_reference VARCHAR(255),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-### 🚀 Development Progress (June 3, 2025)
-
-#### ✅ Completed Features
-- [x] Database table planning (`wp_sccv_bookkeeping`)
-- [x] Core plugin structure analysis
-- [x] Year-based data organization concept
-
-#### 🔄 In Progress
-- [ ] **Year Selection Interface**
-  - Dropdown for selecting financial year
-  - Filter data display by selected year
-
-- [ ] **Income/Expense Forms**
-  - Add new income entries
-  - Add new expense entries
-  - Edit existing records
-
-#### 📋 Next Priority Features
-
-**1. Bank Data Import (CSV)**
-```php
-// Planned implementation approach
-function handle_csv_upload() {
-    // File upload validation
-    // CSV parsing (fgetcsv)
-    // Data mapping to database fields
-    // Bulk insert into wp_sccv_bookkeeping
+</code></pre>
+<hr>
+<h2>💼 SCCV Bookkeeping Plugin Development</h2>
+<h3>🎯 Core Goals</h3>
+<p><strong>Purpose:</strong> Replace Excel-based accounting with a clean, extensible WP plugin</p>
+<p><strong>Features:</strong></p>
+<ul>
+<li>Year-based tracking of income and expenses</li>
+<li>Category and subcategory tagging</li>
+<li>CSV bank statement import</li>
+<li>Admin dashboard for overview &amp; editing</li>
+</ul>
+<h3>🧱 File &amp; Class Structure</h3>
+<p><strong>Plugin Location:</strong></p>
+<pre><code>wp-content/plugins/sccv-bookkeeping-1/
+</code></pre>
+<p><strong>Key Components:</strong></p>
+<pre><code>includes/
+├── Admin/
+│   ├── CategoriesListTable.php
+│   ├── IncomesListTable.php
+│   └── SubCategoriesListTable.php     # uses WP_List_Table for admin UI
+├── Controllers/
+│   ├── CategoryController.php
+│   ├── IncomeController.php
+│   └── SubCategoryController.php
+├── Core/
+│   ├── BaseController.php             # base logic for controllers
+│   └── View.php                       # loads Blade-style admin views
+├── Models/                            # (planned)
+└── Views/
+    └── View.php                       # display helper logic
+routes/
+└── web.php                           # custom routing logic inside admin
+sccv_bookkeeping.php                  # main plugin file (entry point)
+</code></pre>
+<hr>
+<h2>⚙️ Development Progress</h2>
+<h3>✅ Completed</h3>
+<ul>
+<li>[x] Docker + WordPress environment functional</li>
+<li>[x] Plugin skeleton created with custom namespaces</li>
+<li>[x] Table UI classes (WP_List_Table) scaffolded for Categories, Subcategories, Incomes</li>
+<li>[x] Admin controller routing initialized</li>
+<li>[x] Base MVC structure under includes/</li>
+</ul>
+<h3>🔄 In Progress</h3>
+<ul>
+<li>[⚠️] <strong>Year Dropdown Filter (Admin UI)</strong>
+<ul>
+<li>Enable filtering of incomes and expenses per selected year</li>
+</ul>
+</li>
+<li>[⚠️] <strong>Income Entry Form</strong>
+<ul>
+<li>Add/edit form using WordPress Settings API or custom meta boxes</li>
+</ul>
+</li>
+<li>[⚠️] <strong>Expense Entry Form</strong>
+<ul>
+<li>Mirrored structure to income</li>
+</ul>
+</li>
+<li>[⚠️] <strong>Subcategory Admin Page</strong>
+<ul>
+<li>UI and database linkage via SubCategoriesListTable</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>📦 Feature Pipeline</h2>
+<h3>1. 🏦 Bank CSV Import</h3>
+<p><strong>Planned Workflow:</strong></p>
+<ul>
+<li>Admin UI: file upload form</li>
+<li>PHP: handle upload + parse CSV</li>
+<li>Validate format → map to wp_sccv_bookkeeping</li>
+<li>Insert rows in batch with $wpdb-&gt;insert</li>
+</ul>
+<pre><code class="language-php">function handle_csv_upload() {
+    // Validate upload
+    // Open file with fopen + fgetcsv
+    // Check for correct column headers
+    // Loop through rows and validate content
+    // Insert rows via $wpdb
 }
-```
-
-**Implementation Plan:**
-- Create "Import Bank Data" sub-menu page
-- HTML form for CSV file upload
-- PHP handler for file processing
-- CSV column mapping to database fields
-- Data validation before insertion
-
-**2. Data Display Dashboard**
-- Yearly income/expense summary
-- Detailed transaction listing
-- Search and filter capabilities
-- Export functionality
-
----
-
-## ⚠️ Issues & Solutions
-
-### 🐛 Plugin Installation Problems
-**Issue**: Plugin not appearing in WordPress admin, causing system corruption
-
-**Root Causes Identified:**
-- Incorrect plugin header format
-- PHP syntax errors preventing activation
-- File permission issues in Docker volumes
-- Plugin conflicts with existing WordPress setup
-
-**Solutions Implemented:**
-- ✅ Complete WordPress reinstallation via Docker
-- ✅ File cleanup and fresh container deployment
-- 🔄 Improved plugin header validation
-
-**Prevention Strategies:**
-```php
-<?php
+</code></pre>
+<h3>2. 📊 Dashboard Overview</h3>
+<ul>
+<li>Year filter + summary: totals for income/expenses</li>
+<li>Table view of recent entries</li>
+<li>Inline action buttons (Edit, Delete)</li>
+<li>Export CSV of current year</li>
+</ul>
+<hr>
+<h2>⚠️ Troubleshooting &amp; Fixes</h2>
+<h3>🐛 Plugin Not Detected</h3>
+<p><strong>Root Causes:</strong></p>
+<ul>
+<li>❌ Improper file headers</li>
+<li>❌ Fatal PHP errors</li>
+<li>❌ Misplaced folders</li>
+<li>❌ Wrong Docker volume mapping</li>
+</ul>
+<p><strong>Fixes:</strong></p>
+<ul>
+<li>[x] Verified sccv_bookkeeping.php headers:</li>
+</ul>
+<pre><code class="language-php">&lt;?php
 /*
 Plugin Name: SCCV Bookkeeping
-Description: Accounting management system for yearly income and expense tracking
+Description: Accounting management plugin for yearly income/expense tracking
 Version: 1.0.0
-Author: [Your Name]
+Author: Your Name
 */
+</code></pre>
+<ul>
+<li>[x] Docker volumes refreshed</li>
+<li>[x] File permission reset</li>
+<li>[x] Linting PHP with <code>php -l</code> before upload</li>
+</ul>
+<hr>
+<h2>🧪 Development Standards</h2>
 
-// Prevent direct access
-if (!defined('ABSPATH')) {
-    exit;
-}
+Practice | Status
+-- | --
+Frequent Git commits | ✅
+Database backups | ✅
+Syntax validation | ✅
+Docker-only testing | ✅
+MVC plugin structure | ✅
 
-// Plugin activation hook
-register_activation_hook(__FILE__, 'sccv_create_database_table');
-```
 
-### 🛠️ Development Best Practices
-- **Version Control**: Commit changes frequently
-- **Backup Strategy**: Export database before major changes
-- **Testing Environment**: Always test in Docker container first
-- **Code Validation**: Check PHP syntax before activation
-
----
-
-## 📚 Resources & References
-
-### Docker Commands
-```bash
-# Start containers
-docker-compose up -d
-
-# View logs
-docker-compose logs wordpress
-
-# Access WordPress container
-docker exec -it [container_name] bash
-
-# Restart services
-docker-compose restart
-```
-
-### WordPress Development
-- Plugin development guidelines
-- Database API (`$wpdb` usage)
-- Admin menu creation
-- File upload handling
-
----
-
-## 🎯 Next Session Goals
-1. Fix plugin activation issues
-2. Implement basic admin interface
-3. Create CSV import functionality
-4. Test bank data parsing logic
-
----
-
-*Last Updated: June 3, 2025*  
-*Development Environment: Docker + WordPress + MySQL*
+<hr>
+<h2>🧰 Helpful Commands</h2>
+<h3>Docker</h3>
+<pre><code class="language-bash">docker-compose up -d              # Start environment
+docker-compose restart           # Restart containers
+docker-compose logs              # Debug output
+docker exec -it wordpress bash   # Access container shell
+</code></pre>
+<h3>WordPress Dev</h3>
+<ul>
+<li>Use <code>WP_List_Table</code> for admin lists</li>
+<li>Access <code>$wpdb</code> for raw SQL</li>
+<li>Register admin pages via <code>add_menu_page</code></li>
+<li>Use <code>register_activation_hook</code> for DB setup</li>
+</ul>
+<hr>
+<h2>🎯 Next Session Goals</h2>
+<ul>
+<li>[ ] Finalize subcategory list/table logic</li>
+<li>[ ] Add "Add New Income" form &amp; DB write</li>
+<li>[ ] Create Bank CSV Import form</li>
+<li>[ ] Link admin menu navigation to routes</li>
+<li>[ ] Build out model classes</li>
+</ul>
+<hr>
+<p>📅 <strong>Last Updated:</strong> June 9, 2025<br>
+🛠️ <strong>Environment:</strong> Docker + WordPress 6.x + MySQL + Custom MVC Plugin<br>
+📦 <strong>Plugin Namespace:</strong> AccountingPlugin*<br>
+👨‍💻 <strong>Lead Dev:</strong> [Your Name]</p></body></html><!--EndFragment-->
+</body>
+</html>
