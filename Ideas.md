@@ -1,142 +1,153 @@
 # 💡 Project Ideas & Development Planning
 
 **Technical Considerations:**
-- Cloud infrastructure (AWS/Google Cloud/Azure)
-- Container orchestration (Docker/Kubernetes)
-- Load balancing and auto-scaling
-- Security and access control
+- Docker-based local development environment
+- WordPress CMS customization via plugin
+- Linux-based LAMP stack (Apache, MySQL, PHP)
+- Version control and documentation using GitHub + VS Code
+- Shell scripting and server-side operations
+- Security best practices (limited access, backups, etc.)
 
 ---
 
-## 📊 SCCV Bookkeeping System - Complete Project Structure
+## 📊 SCCV Bookkeeping System - Project Structure Overview
 
-### 📁 Project File Organization
-```
+### 📁 File Structure
 sccv-bookkeeping-project/
-├── docker-compose.yml          # Container orchestration
-├── .env                        # Environment variables
-├── .gitignore                  # Version control exclusions
-├── README.md                   # Project documentation
-├── plugins/                    # WordPress plugins directory
-│   └── sccv-bookkeeping/
-│       ├── sccv-bookkeeping.php    # Main plugin file
-│       ├── includes/
-│       │   ├── admin/              # Admin interface files
-│       │   ├── database/           # DB schema & operations
-│       │   ├── import/             # CSV import functionality
-│       │   └── export/             # Data export features
-│       ├── assets/
-│       │   ├── css/               # Stylesheets
-│       │   ├── js/                # JavaScript files
-│       │   └── images/            # Plugin images
-│       └── templates/             # HTML templates
-├── wordpress_data/            # WordPress persistent data
-├── mysql_data/               # Database persistent data
-└── backups/                  # Database & file backups
-```
+├── docker-compose.yml # WordPress + MySQL containers
+├── .env # Docker environment variables
+├── .gitignore # Ignore node_modules, backups, etc.
+├── README.md # Project documentation
+├── plugins/ # Custom WordPress plugin
+│ └── sccv-bookkeeping/
+│ ├── sccv-bookkeeping.php # Plugin entry point
+│ ├── includes/
+│ │ ├── admin/ # Admin dashboard code
+│ │ ├── database/ # SQL operations
+│ │ ├── import/ # CSV import scripts
+│ │ └── export/ # Export-to-CSV tools
+│ ├── assets/
+│ │ ├── css/ # Custom styles
+│ │ └── js/ # Frontend interactivity
+│ └── templates/ # UI output templates
+├── wordpress_data/ # Docker volume (persistent WordPress)
+├── mysql_data/ # Docker volume (persistent DB)
+└── backups/ # Manual backup directory
 
-### 🎯 WordPress Admin Interface Design
-
-```
-🏠 SCCV Accounting Dashboard
-├── 📅 YEAR  <---- need to click to view the following
-│        ├── 📊 Dashboard
-|          |── 💰 INCOME MANAGEMENT
-|          |── 💸 EXPENSES
-|          |── ⚠️ OVERDUE
-|          |── 🔄 CARRYOVER MANAGEMENT
-|          |── 🏦 BANK STATEMENT
-|          |── BUDGET
----
-
-## 🚀 Implementation Roadmap
-
-### Phase 1: Foundation (Weeks 1)
-- [✅] Set up Docker environment
-- [✅] Create basic plugin structure
-- [✅] Implement database schema
-- [✅] Basic admin interface
-
-### Phase 2: Core Features (Weeks 1)
-- [✅] Income/Expense entry forms
-- [✅] Year selection functionality
-- [✅] Basic reporting dashboard
-- [⚠️] Category management
-
-### Phase 3: Advanced Features (Weeks 2)
-- [⚠️] CSV import functionality
-- [❌] Bank statement processing
-- [❌] Export capabilities
-- [❌] Budget planning tools
-
-### Phase 4: Enhancement (Weeks 2)
-- [❌] Overdue tracking system
-- [❌] Carryover management
-- [❌] Advanced reporting
-- [❌] User experience improvements
+yaml
+Copy
+Edit
 
 ---
 
-## 🛠️ Technical Specifications
+## 🧑‍💻 Admin UI Design
 
-### Database Tables Needed
+🏠 SCCV Bookkeeping Dashboard
+├── 📅 Select Year (Dropdown or Sidebar)
+│ ├── 📊 Overview (Totals)
+│ ├── 💰 Income Management
+│ ├── 💸 Expenses Tracking
+│ ├── ⚠️ Overdue Items
+│ ├── 🔄 Carryover Balances
+│ ├── 🏦 Bank Statement Upload
+│ └── 📉 Budget Planning
+
+pgsql
+Copy
+Edit
+
+---
+
+## 🚀 Development Roadmap
+
+### ✅ Phase 1: Base Setup (Week 1)
+- [✅] Docker environment up and running (WordPress + MySQL)
+- [✅] Create plugin file structure
+- [✅] Implement SQL schema in plugin
+- [✅] Add admin menu & Year Selector
+
+### 🛠️ Phase 2: Core Features (Week 2)
+- [✅] Add Income & Expense Forms
+- [✅] Build dynamic dashboard summary
+- [⚠️] Category/tag system for transaction types
+
+### 🔁 Phase 3: Import/Export & CSVs (Week 3)
+- [⚠️] CSV Import tool (under development)
+- [❌] Bank statement upload & parsing
+- [❌] Export to CSV (filtered by year/category)
+
+### 🎯 Phase 4: Add-On Tools (Week 4)
+- [❌] Overdue item detection logic
+- [❌] Carryover year-end balance system
+- [❌] Budget entry & goal tracking
+- [❌] Final UI enhancements
+
+---
+
+## 🧱 Database Schema
+
 ```sql
--- Core accounting data
-wp_sccv_transactions
-wp_sccv_categories  
+-- Core Data Tables
+wp_sccv_transactions (
+    id INT AUTO_INCREMENT,
+    type ENUM('income', 'expense'),
+    amount DECIMAL(10,2),
+    category_id INT,
+    date DATE,
+    notes TEXT,
+    year INT
+)
+
+wp_sccv_categories (
+    id INT AUTO_INCREMENT,
+    name VARCHAR(255),
+    type ENUM('income', 'expense')
+)
+
+wp_sccv_years (
+    id INT AUTO_INCREMENT,
+    label VARCHAR(10)
+)
+
+-- Optional Tables
 wp_sccv_budgets
 wp_sccv_carryovers
-
--- Configuration
 wp_sccv_settings
-wp_sccv_years
-```
+💼 Business Value
+🎯 For SCCV
+Replaces spreadsheets with a centralized WordPress dashboard
 
-### Key Features to Implement
-- **Multi-year support** with easy year switching
-- **Automated categorization** of transactions
-- **Bank statement reconciliation** tools
-- **Comprehensive reporting** with export options
-- **Budget planning and tracking**
-- **Overdue payment management**
+Minimal training needed (built into familiar CMS)
 
----
+Tracks overdue items and balances across fiscal years
 
-## 💼 Business Value Proposition
+Improves financial insight with custom reports and exports
 
-### For SCCV Organization:
-- Streamlined accounting workflow
-- Reduced manual data entry
-- Better financial visibility
-- Compliance-ready reporting
-- Historical data preservation
+🎓 For You (Developer Experience)
+Real-world plugin development experience
 
-### For Nextway Technologies:
-- Showcase of custom WordPress development
-- Demonstration of business automation skills
-- Portfolio piece for future clients
-- Experience with financial software
+Practice with Docker and container-based WordPress development
 
----
+Advanced WordPress admin UI building
 
-## 📋 Next Action Items
+Hands-on database integration and SQL design
 
-1. **Immediate (This Week)**
-   - Finalize project structure
-   - Set up development environment
-   - Create basic plugin framework
+GitHub Pages for technical documentation and progress logs
 
-2. **Short Term (Next 2 Weeks)**
-   - Implement core database structure
-   - Build basic admin interface
-   - Start with income/expense forms
+📋 Action Items
+🔹 This Week
+ Finalize form validation
 
-3. **Medium Term (Next Month)**
-   - Add CSV import functionality
-   - Implement reporting features
-   - Create export capabilities
+ Refactor import logic into includes/import/
 
----
+ Write backup instructions for backups/ folder
 
-*Last Updated: June 3, 2025*  
-*Status: Planning & Architecture Phase*
+🔹 Next Week
+ Begin work on CSV export tool
+
+ Design overdue detection query
+
+ Create carryover transfer logic
+
+📅 Last Updated: June 9, 2025
+🧭 Status: Core Plugin in Progress
